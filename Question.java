@@ -1,12 +1,24 @@
 public class Question {
-    private String prompt;
-    private String level;
-    private String answer;
+    public String prompt;
+    public String level;
+    public String answer;
 
     public Question(String prompt, String level, String answer) {
         this.prompt = prompt;
         this.level = level;
         this.answer = answer;
+    }
+
+    public String getLevel(){
+        return level;
+    }
+
+    public String getPrompt(){
+        return prompt;
+    }
+
+    public String getAnswer(){
+        return answer;
     }
 }
 
