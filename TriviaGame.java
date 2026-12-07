@@ -4,22 +4,63 @@ import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
 
-public class TriviaGame extends JPanel implements MouseListener {
-    private JFrame myFrame;
-    private ArrayList<Question> list;
+public class TriviaGame extends JFrame {
+    private ArrayList<Question> list = new ArrayList<>();
     private String currentLevel = "Easy";
     private int score = 0;
-    private boolean playing = false;
+    private int secondsLeft = 15;
+    private int questionIndex = 0;
+    private int easyQuestionI = 0;
+    private int mediumQuestionI = 0;
+    private int hardQuestionI = 0;
+    private Timer countdown;
+
+    private JLabel questionDisplay;
+    private JLabel timerDisplay;
+    private JLabel scoreboard;
+    private JTextField answerField;
+    private JButton submitButton;
+    private JButton startButton;
+    private JComboBox<String> difficultyBox;
+
 
     public TriviaGame() {
-        myFrame.setTitle("Parker and Abi's Trivia Game - Theme: AHS!");
-        myFrame.setSize(300, 300);
-        myFrame.add(this);
-        myFrame.setVisible(true);
+        setTitle("Parker and Abi's Trivia Game - Theme: AHS!");
+        setSize(300, 300);
+        add(this);
+        setVisible(true);
 
-        addMouseListener(this);
+        JPanel main = new JPanel();
+        main.setLayout(new GridLayout(6, 1));
+
+        difficultyBox = new JComboBox<>(
+            new String[]{"Easy", "Medium", "Hard"}
+        );
+        startButton = new JButton("Begin Game");
+        main.add(new JLabel("Select Difficulty: "));
+         
+        questionDisplay = new JLabel(
+            "Welcome to Trivia! Choose a level to begin.",
+            SwingConstants.CENTER
+        );
+        timerDisplay = new JLabel("Time: 15", SwingConstants.CENTER);
+        scoreboard = new JLabel("Score: 0", SwingConstants.CENTER);
+
+        answerField = new JTextField(15);
+        submitButton = new JButton("Submit Answer");
+        
+        main.add(difficultyBox);
+        main.add(startButton);
+        main.add(questionDisplay);
+        main.add(timerDisplay);
+        main.add(scoreboard);
+        main.add(answerField);
+        main.add(submitButton);
+
         Questions();
-        start();
+        startGame();
+
+        add(main);
     }
 
     public void paintComponent(Graphics g) {
@@ -30,32 +71,93 @@ public class TriviaGame extends JPanel implements MouseListener {
         g.drawString("Click to continue", 80, 150);
     }
 
-    private void start() {
-        JFrame myFrame = new JFrame();
-        JOptionPane.showMessageDialog(myFrame, "Welcome to Trivia! Let's start on Level: Easy");
-        playing = true;
-        while(playing){
-            Question q = getQuestion(currentLevel);
+    private void startGame() {
+        JOptionPane.showMessageDialog(this, "Welcome to Trivia! Let's start on Level: Easy");
+        Question q = getQuestion(currentLevel);
 
+        int easyQuestionI = 0;
+        int mediumQuestionI = 0;
+        int hardQuestionI = 0;
+        scoreboard.setText("Score: " + score);
+     
             if(q == null){
-                JOptionPane.showMessageDialog(myFrame, "No more questions for " + currentLevel + "!");
+                JOptionPane.showMessageDialog(this, "No more questions for " + currentLevel + "!");
             }
+
         }
     }
 
     private Question getQuestion(String level) {
-        for (Question q : list) {
-            if(q.getLevel().equals(level))
-                return q;
+        int index;
+        
+        if(level.equals("Easy")){
+            index = easyQuestionI;
+        } else if(level.equals("Medium")){
+            index = mediumQuestionI;
+        } else{
+            index = hardQuestionI;
         }
+
+        int count = 0;
+        
+        for (Question q : list) {
+            
+            if(q.getLevel().equals(level)){
+                if(count == index){
+                    if(level.equals("Easy")){
+                        easyQuestionI++;
+                    } else if(level.equals("Medium")){
+                        mediumQuestionI++;
+                    }else{
+                        hardQuestionI++;
+                    }
+                        return q;
+                }
+        count++;
+            }}
         return null;
     }
 
-    private void askTimedQuestion(Question q, int seconds){
-        Timer t = new Timer(seconds * 1000, e -> dialog.dispose()){
-            
+    private void showNextQuestion(){
+        currentQuestion = getQuestion(currentLevel);
+
+        if(currentQuestion == null){
+            endGame("No more questions for " + currentLevel + "!");
+            return;
         }
-    } 
+
+    }
+
+    private void startTimer(){
+        if(countdown != null){
+            countdown.stop();
+        }
+        
+        secondsLeft = 15;
+        timerDisplay.setText("Time: " + secondsLeft);
+
+        countdown = new Timer(1000, e -> {
+            secondsLeft--;
+            timerDisplay.setText("Time: " + secondsLeft);
+
+            if(secondsLeft <= 0){
+                countdown.stop();
+                checkAnswer(true);
+            }
+        });
+    }
+
+    private void checkAnswer(boolean timerEnded){
+        String userAnswer;
+
+        if(timerEnded){
+            userAnswer = "";
+        } else{
+            userAnswer = answerField.getText().trim();
+        }
+
+        if(userAnswer.equalsIgnoreCare(currentQuestion.getAnswer()));
+    }
 
 
     private String levelUp(String current) {
@@ -74,9 +176,17 @@ public class TriviaGame extends JPanel implements MouseListener {
         return "Easy";
     }
 
-    public void Questions() {
-        list = new ArrayList<>();
+    private void endGame() {
+        if(countdown != null){
+            countdown.stop();
+        }
 
+        JOptionPane.showMessageDialog(this, "Game Over! Your Final score is: " + score);
+        questionDisplay.setText("Game Over! Start a new game?");
+        timerDisplay.setText("Time: --");
+    }
+
+    public void Questions() {
         // Easy
         list.add(new Question("How many students are there at AHS (to the nearest hundred)?", "Easy", "1200"));
         list.add(new Question("How many high schools are located on Albany High campus?", "Easy", "2"));
@@ -97,7 +207,7 @@ public class TriviaGame extends JPanel implements MouseListener {
         list.add(new Question("What room number is CSA?", "Medium", "310")); // 5
         list.add(new Question("How many Fridays in this school year do we get off?", "Medium", "8"));
         list.add(new Question("How many students are named Sophia at AHS?", "Medium", "9"));
-        list.add(new Question("Who is our leadership [ ] (write as First Name Last Initial)", "Medium", "Cassidy S"));
+        list.add(new Question("Who is our leadership Commissioner of Outreach and Elections? (write as First Name Last Initial)", "Medium", "Cassidy S"));
         list.add(new Question("How many breaks (including lunch) do we have in a normal, 5-day week?", "Medium", "11"));
         list.add(new Question("How many passing periods do we have in a normal, 5-day week?", "Medium", "18")); // 10
 
@@ -114,18 +224,18 @@ public class TriviaGame extends JPanel implements MouseListener {
         list.add(new Question("Who is the secretary of the Sisyphus Philosophy Club? (write as First Name Last Initial)", "Hard", "Michael L")); // 10
     }
 
-    public void mouseClicked(MouseEvent event) {
-    }
+//     public void mouseClicked(MouseEvent event) {
+//     }
 
-    public void mouseReleased(MouseEvent event) {
-    }
+//     public void mouseReleased(MouseEvent event) {
+//     }
 
-    public void mousePressed(MouseEvent event) {
-    }
+//     public void mousePressed(MouseEvent event) {
+//     }
 
-    public void mouseEntered(MouseEvent event) {
-    }
+//     public void mouseEntered(MouseEvent event) {
+//     }
 
-    public void mouseExited(MouseEvent event) {
-    }
+//     public void mouseExited(MouseEvent event) {
+//     }
 }

@@ -9,12 +9,12 @@ public class Question {
         this.answer = answer;
     }
 
-    public String getLevel(){
-        return level;
-    }
-
     public String getPrompt(){
         return prompt;
+    }
+    
+    public String getLevel(){
+        return level;
     }
 
     public String getAnswer(){
