@@ -1,12 +1,11 @@
 import java.util.ArrayList;
-import java.util.Scanner;
 import java.awt.*;
 import javax.swing.*;
-import java.awt.event.*;
 
 public class TriviaGame extends JFrame {
     private ArrayList<Question> list = new ArrayList<>();
     private String currentLevel = "Easy";
+    private Question currentQuestion;
     private int score = 0;
     private int secondsLeft = 15;
     private int questionIndex = 0;
@@ -26,9 +25,7 @@ public class TriviaGame extends JFrame {
 
     public TriviaGame() {
         setTitle("Parker and Abi's Trivia Game - Theme: AHS!");
-        setSize(300, 300);
-        add(this);
-        setVisible(true);
+        setSize(550, 300);
 
         JPanel main = new JPanel();
         main.setLayout(new GridLayout(6, 1));
@@ -59,8 +56,7 @@ public class TriviaGame extends JFrame {
 
         Questions();
         startGame();
-
-        add(main);
+        setVisible(true);
     }
 
     public void paintComponent(Graphics g) {
@@ -83,9 +79,8 @@ public class TriviaGame extends JFrame {
             if(q == null){
                 JOptionPane.showMessageDialog(this, "No more questions for " + currentLevel + "!");
             }
-
+        showNextQuestion();
         }
-    }
 
     private Question getQuestion(String level) {
         int index;
@@ -125,27 +120,12 @@ public class TriviaGame extends JFrame {
             endGame("No more questions for " + currentLevel + "!");
             return;
         }
-
+        questionDisplay.setText(currentQuestion.getPrompt());
+        answerField.setText("");
+        answerField.requestFocusInWindow();
+        startTimer();
     }
 
-    private void startTimer(){
-        if(countdown != null){
-            countdown.stop();
-        }
-        
-        secondsLeft = 15;
-        timerDisplay.setText("Time: " + secondsLeft);
-
-        countdown = new Timer(1000, e -> {
-            secondsLeft--;
-            timerDisplay.setText("Time: " + secondsLeft);
-
-            if(secondsLeft <= 0){
-                countdown.stop();
-                checkAnswer(true);
-            }
-        });
-    }
 
     private void checkAnswer(boolean timerEnded){
         String userAnswer;
@@ -156,9 +136,42 @@ public class TriviaGame extends JFrame {
             userAnswer = answerField.getText().trim();
         }
 
-        if(userAnswer.equalsIgnoreCare(currentQuestion.getAnswer()));
+        if(userAnswer.equalsIgnoreCase(currentQuestion.getAnswer())){
+            score++;
+            scoreboard.setText("Score: " + score);
+            JOptionPane.showMessageDialog(this, "Correct! You earned 1 point!");
+            chooseNextLevel();
+        }else{
+            if(timerEnded){
+                JOptionPane.showMessageDialog(this, "No time left! Incorrect.");
+            }else {
+                JOptionPane.showMessageDialog(this, "Incorrect! The correct answer is: " + currentQuestion.getAnswer());
+            }
+            currentLevel = levelDown(currentLevel);
+            showNextQuestion();
+        }
     }
 
+    private void chooseNextLevel(){
+        String[] options;
+        if(currentLevel.equals("Easy")){
+            options = new String[]{"Continue Easy", "Level Up: Medium", "End Game"};
+        }else if(currentLevel.equals("Medium")){
+            options = new String[]{"Continue Medium", "Level Up: Hard", "End Game"};
+        }else{
+            options = new String[]{"Continue Hard", "End Game"};
+        }
+
+        String choice = (String) JOptionPane.showInputDialog(this, "Select an option", "Choose Your Next Level", JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+        if(choice == null || choice.equals("End Game")){
+            endGame("Thanks for playing!");
+        }else if(choice.equals("Continue Easy") || choice.equals("Continue Medium") || choice.equals("Continue Hard")){
+            showNextQuestion();
+        }else{
+            currentLevel = levelUp(currentLevel);
+            showNextQuestion();
+        }
+    }
 
     private String levelUp(String current) {
         if (current.equals("Easy"))
@@ -176,7 +189,7 @@ public class TriviaGame extends JFrame {
         return "Easy";
     }
 
-    private void endGame() {
+    private void endGame(String message) {
         if(countdown != null){
             countdown.stop();
         }
