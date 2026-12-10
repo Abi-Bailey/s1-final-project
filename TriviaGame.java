@@ -22,19 +22,17 @@ public class TriviaGame extends JFrame {
     private JButton startButton;
     private JComboBox<String> difficultyBox;
 
-
     public TriviaGame() {
         setTitle("Parker and Abi's Trivia Game - Theme: AHS!");
         setSize(550, 300);
 
         JPanel main = new JPanel();
-        main.setLayout(new GridLayout(6, 1));
+        main.setLayout(new GridLayout(8, 1));
 
         difficultyBox = new JComboBox<>(
             new String[]{"Easy", "Medium", "Hard"}
         );
         startButton = new JButton("Begin Game");
-        main.add(new JLabel("Select Difficulty: "));
          
         questionDisplay = new JLabel(
             "Welcome to Trivia! Choose a level to begin.",
@@ -46,6 +44,7 @@ public class TriviaGame extends JFrame {
         answerField = new JTextField(15);
         submitButton = new JButton("Submit Answer");
         
+        main.add(new JLabel("Select Difficulty: ", SwingConstants.CENTER));
         main.add(difficultyBox);
         main.add(startButton);
         main.add(questionDisplay);
@@ -54,36 +53,43 @@ public class TriviaGame extends JFrame {
         main.add(answerField);
         main.add(submitButton);
 
+        add(main);
+
         Questions();
-        startGame();
+
+        startButton.addActionListener(e -> startGame());
+        submitButton.addActionListener(e -> checkAnswer(false));
+
+        answerField.setEnabled(false);
+        submitButton.setEnabled(false);
         setVisible(true);
     }
 
-    public void paintComponent(Graphics g) {
-        super.repaint();
-        g.drawString("Parker and Abi's Trivia Game", 100, 50);
-        g.drawString("Current Level: " + currentLevel, 100, 90);
-        g.drawString("Score: " + score, 100, 120);
-        g.drawString("Click to continue", 80, 150);
-    }
+    // public void paintComponent(Graphics g) {
+    //     super.repaint();
+    //     g.drawString("Parker and Abi's Trivia Game", 100, 50);
+    //     g.drawString("Current Level: " + currentLevel, 100, 90);
+    //     g.drawString("Score: " + score, 100, 120);
+    //     g.drawString("Click to continue", 80, 150);
+    // }
 
     private void startGame() {
-        JOptionPane.showMessageDialog(this, "Welcome to Trivia! Let's start on Level: Easy");
-        Question q = getQuestion(currentLevel);
-
+        currentLevel = (String) difficultyBox.getSelectedItem();
+        score = 0;
         int easyQuestionI = 0;
         int mediumQuestionI = 0;
         int hardQuestionI = 0;
+
         scoreboard.setText("Score: " + score);
+        difficultyBox.setEnabled(false);
+        startButton.setEnabled(false);
      
-            if(q == null){
-                JOptionPane.showMessageDialog(this, "No more questions for " + currentLevel + "!");
-            }
+
         showNextQuestion();
         }
 
     private Question getQuestion(String level) {
-        int index;
+        int index = 0;
         
         if(level.equals("Easy")){
             index = easyQuestionI;
@@ -122,10 +128,31 @@ public class TriviaGame extends JFrame {
         }
         questionDisplay.setText(currentQuestion.getPrompt());
         answerField.setText("");
+        answerField.setEnabled(true);
+        submitButton.setEnabled(true);
         answerField.requestFocusInWindow();
         startTimer();
     }
 
+    private void startTimer(){
+        if (countdown != null) {
+            countdown.stop();
+        }
+
+        secondsLeft = 15;
+        timerDisplay.setText("Time: " + secondsLeft);
+
+        countdown = new Timer(1000, e -> {
+            secondsLeft--;
+            timerDisplay.setText("Time: " + secondsLeft);
+
+            if(secondsLeft <= 0){
+                countdown.stop();
+                checkAnswer(true);
+            }
+        });
+        countdown.start();
+    }
 
     private void checkAnswer(boolean timerEnded){
         String userAnswer;
@@ -190,13 +217,19 @@ public class TriviaGame extends JFrame {
     }
 
     private void endGame(String message) {
-        if(countdown != null){
-            countdown.stop();
-        }
+        countdown.stop();
+        currentQuestion = null;
 
         JOptionPane.showMessageDialog(this, "Game Over! Your Final score is: " + score);
         questionDisplay.setText("Game Over! Start a new game?");
         timerDisplay.setText("Time: --");
+
+        answerField.setText("");
+        answerField.setEnabled(false);
+        submitButton.setEnabled(false);
+        startButton.setEnabled(true);
+        startButton.setText("Play Again");
+        difficultyBox.setEnabled(true);
     }
 
     public void Questions() {
