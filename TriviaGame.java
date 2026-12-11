@@ -8,7 +8,6 @@ public class TriviaGame extends JFrame {
     private Question currentQuestion;
     private int score = 0;
     private int secondsLeft = 15;
-    private int questionIndex = 0;
     private int easyQuestionI = 0;
     private int mediumQuestionI = 0;
     private int hardQuestionI = 0;
@@ -76,9 +75,9 @@ public class TriviaGame extends JFrame {
     private void startGame() {
         currentLevel = (String) difficultyBox.getSelectedItem();
         score = 0;
-        int easyQuestionI = 0;
-        int mediumQuestionI = 0;
-        int hardQuestionI = 0;
+        easyQuestionI = 0;
+        mediumQuestionI = 0;
+        hardQuestionI = 0;
 
         scoreboard.setText("Score: " + score);
         difficultyBox.setEnabled(false);

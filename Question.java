@@ -1,7 +1,7 @@
 public class Question {
-    public String prompt;
-    public String level;
-    public String answer;
+    private String prompt;
+    private String level;
+    private String answer;
 
     public Question(String prompt, String level, String answer) {
         this.prompt = prompt;
